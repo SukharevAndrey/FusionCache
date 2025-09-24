@@ -19,10 +19,19 @@ public sealed class ArrayPoolBufferWriter : IBufferWriter<byte>, IDisposable
 	/// </summary>
 	public int BytesWritten => _bytesWritten;
 
-	/// <summary>
-	/// Gets the size of the buffer.
-	/// </summary>
-	public int BufferSize => _buffer.Length;
+        /// <summary>
+        /// Gets the size of the buffer.
+        /// </summary>
+        public int BufferSize => _buffer.Length;
+
+        /// <summary>
+        /// Gets the memory representing the written bytes.
+        /// </summary>
+        public ReadOnlyMemory<byte> WrittenMemory
+        {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get { return _buffer.AsMemory(0, _bytesWritten); }
+        }
 
 	/// <summary>
 	/// Creates a new instance of the <see cref="ArrayPoolBufferWriter"/> class.
