@@ -9,23 +9,27 @@ namespace ZiggyCreatures.Caching.Fusion.Internals.Distributed;
 internal sealed partial class DistributedCacheAccessor
 {
 	private readonly IDistributedCache _cache;
-	private readonly IFusionCacheSerializer _serializer;
-	private readonly FusionCacheOptions _options;
-	private readonly ILogger? _logger;
-	private readonly FusionCacheDistributedEventsHub _events;
-	private readonly SimpleCircuitBreaker _breaker;
-	private readonly string _wireFormatToken;
+        private readonly IFusionCacheSerializer _serializer;
+        private readonly FusionCacheHybridSerializerAdapter _hybridSerializer;
+        private readonly FusionCacheOptions _options;
+        private readonly ILogger? _logger;
+        private readonly FusionCacheDistributedEventsHub _events;
+        private readonly SimpleCircuitBreaker _breaker;
+        private readonly string _wireFormatToken;
+        private readonly IBufferDistributedCache? _bufferCache;
 
-	public DistributedCacheAccessor(IDistributedCache distributedCache, IFusionCacheSerializer serializer, FusionCacheOptions options, ILogger? logger, FusionCacheDistributedEventsHub events)
-	{
-		if (distributedCache is null)
-			throw new ArgumentNullException(nameof(distributedCache));
+        public DistributedCacheAccessor(IDistributedCache distributedCache, IFusionCacheSerializer serializer, FusionCacheOptions options, ILogger? logger, FusionCacheDistributedEventsHub events)
+        {
+                if (distributedCache is null)
+                        throw new ArgumentNullException(nameof(distributedCache));
 
 		if (serializer is null)
 			throw new ArgumentNullException(nameof(serializer));
 
 		_cache = distributedCache;
-		_serializer = serializer;
+                _serializer = serializer;
+                _hybridSerializer = new FusionCacheHybridSerializerAdapter(serializer);
+                _bufferCache = distributedCache as IBufferDistributedCache;
 
 		_options = options;
 
